@@ -1,3 +1,6 @@
+import inspect
+from typing import Any
+
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
     BinarySensorEntity,
@@ -117,17 +120,24 @@ class ServEntThresholdBinarySensor(ServEntEntity[ThresholdBinarySensorConfig], T
         # ThresholdSensor.__init__ is keyword-only and seeds the source entity,
         # bounds, hysteresis and threshold_type. name/unique_id are placeholders
         # here — the ServEnt lifecycle overrides them via __init__/apply_config.
-        ThresholdSensor.__init__(
-            self,
-            hass=hass,
-            entity_id=config.entity_id,
-            lower=config.lower,
-            upper=config.upper,
-            hysteresis=config.hysteresis,
-            name="WillBeOverriden",
-            device_class=None,
-            unique_id="WillBeOverriden",
-        )
+        #
+        # HA 2026.8 (home-assistant/core#177596, merged 2026-07-30) dropped
+        # `hass` from ThresholdSensor.__init__ entirely -- not in HA's
+        # official breaking-changes list (core treats this constructor as
+        # internal API). Only forward it when the installed signature still
+        # accepts it, so this keeps working on both sides of the break.
+        threshold_kwargs: dict[str, Any] = {
+            "entity_id": config.entity_id,
+            "lower": config.lower,
+            "upper": config.upper,
+            "hysteresis": config.hysteresis,
+            "name": "WillBeOverriden",
+            "device_class": None,
+            "unique_id": "WillBeOverriden",
+        }
+        if "hass" in inspect.signature(ThresholdSensor.__init__).parameters:
+            threshold_kwargs["hass"] = hass
+        ThresholdSensor.__init__(self, **threshold_kwargs)
         ServEntEntity.__init__(self, config)
 
     def configure_platform(self):
