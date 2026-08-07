@@ -1815,7 +1815,7 @@ wheels = [
 
 [[package]]
 name = "servents"
-version = "0.6.1"
+version = "2026.8.7"
 source = { editable = "." }
 dependencies = [
     { name = "servents-data-model" },
@@ -1842,7 +1842,7 @@ dev = [
 
 [[package]]
 name = "servents-data-model"
-version = "0.10.0"
+version = "2026.8.7"
 source = { directory = "../servents-data-model" }
 dependencies = [
     { name = "pyserde" },
@@ -1853,7 +1853,7 @@ requires-dist = [{ name = "pyserde", specifier = ">=0.31.6" }]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "homeassistant", specifier = ">=2025.11.0" },
+    { name = "homeassistant", specifier = ">=2026.8.0" },
     { name = "pyright", specifier = ">=1.1.391" },
     { name = "pytest", specifier = ">=8.3.0" },
     { name = "ruff", specifier = ">=0.9.1" },

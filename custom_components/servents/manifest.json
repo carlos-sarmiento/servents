@@ -11,7 +11,7 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/carlos-sarmiento/servents/issues",
   "requirements": [
-    "servents-data-model==0.10.0"
+    "servents-data-model==2026.08.07"
   ],
-  "version": "0.6.1"
+  "version": "2026.08.07"
 }
