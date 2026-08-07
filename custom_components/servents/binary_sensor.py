@@ -1,6 +1,3 @@
-import inspect
-from typing import Any
-
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
     BinarySensorEntity,
@@ -35,7 +32,7 @@ async def async_setup_entry(
 
     register_platform_builder(config_entry, BinarySensorConfig, lambda x: ServEntBinarySensor(x), async_add_entities)
     register_platform_builder(
-        config_entry, ThresholdBinarySensorConfig, lambda x: ServEntThresholdBinarySensor(hass, x), async_add_entities
+        config_entry, ThresholdBinarySensorConfig, lambda x: ServEntThresholdBinarySensor(x), async_add_entities
     )
 
 
@@ -116,28 +113,20 @@ class ServEntBinarySensor(ServEntEntity[BinarySensorConfig], BinarySensorEntity,
 
 
 class ServEntThresholdBinarySensor(ServEntEntity[ThresholdBinarySensorConfig], ThresholdSensor):
-    def __init__(self, hass: HomeAssistant, config: ThresholdBinarySensorConfig):
-        # ThresholdSensor.__init__ is keyword-only and seeds the source entity,
-        # bounds, hysteresis and threshold_type. name/unique_id are placeholders
-        # here — the ServEnt lifecycle overrides them via __init__/apply_config.
-        #
-        # HA 2026.8 (home-assistant/core#177596, merged 2026-07-30) dropped
-        # `hass` from ThresholdSensor.__init__ entirely -- not in HA's
-        # official breaking-changes list (core treats this constructor as
-        # internal API). Only forward it when the installed signature still
-        # accepts it, so this keeps working on both sides of the break.
-        threshold_kwargs: dict[str, Any] = {
-            "entity_id": config.entity_id,
-            "lower": config.lower,
-            "upper": config.upper,
-            "hysteresis": config.hysteresis,
-            "name": "WillBeOverriden",
-            "device_class": None,
-            "unique_id": "WillBeOverriden",
-        }
-        if "hass" in inspect.signature(ThresholdSensor.__init__).parameters:
-            threshold_kwargs["hass"] = hass
-        ThresholdSensor.__init__(self, **threshold_kwargs)
+    def __init__(self, config: ThresholdBinarySensorConfig):
+        # Home Assistant 2026.8 removed the hass constructor argument from
+        # ThresholdSensor. The entity receives hass when it is added to its
+        # platform, as normal for Home Assistant entities.
+        ThresholdSensor.__init__(
+            self,
+            entity_id=config.entity_id,
+            lower=config.lower,
+            upper=config.upper,
+            hysteresis=config.hysteresis,
+            name="WillBeOverriden",
+            device_class=None,
+            unique_id="WillBeOverriden",
+        )
         ServEntEntity.__init__(self, config)
 
     def configure_platform(self):

@@ -1043,10 +1043,10 @@ class TestServEntEventEntity:
 
 
 class TestServEntThresholdBinarySensor:
-    def make_threshold(self, hass=None, **extra):
+    def make_threshold(self, **extra):
         defaults = {"entity_id": "sensor.source", "lower": 1.0, "upper": 10.0, "hysteresis": 0.5}
         config = make_definition("threshold", "th1", **(defaults | extra))
-        return ServEntThresholdBinarySensor(hass or MagicMock(), config)
+        return ServEntThresholdBinarySensor(config)
 
     def test_name_is_overridden_from_config(self):
         ent = self.make_threshold()

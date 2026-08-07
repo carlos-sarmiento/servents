@@ -76,7 +76,7 @@ Key resources:
 
 ## Requirements
 
-- Home Assistant 2025.11.0 or newer
+- Home Assistant 2026.8.0 or newer
 
 ## License
 

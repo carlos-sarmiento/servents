@@ -39,6 +39,7 @@ COMPONENT_SRC = ROOT / "custom_components" / "servents"
 COMPONENT_DST = CONFIG_DIR / "custom_components" / "servents"
 DATA_MODEL_DIR = ROOT.parent / "servents-data-model"
 SERVENT_ID = "live-ha-temperature"
+THRESHOLD_SERVENT_ID = "live-ha-temperature-range"
 TEXT_SERVENT_ID = "live-ha-text"
 DATE_SERVENT_ID = "live-ha-date"
 TIME_SERVENT_ID = "live-ha-time"
@@ -804,6 +805,49 @@ def run_smoke(base_url: str, token: str) -> str:
     recreated_attributes = recreated.get("attributes") or {}
     if recreated_attributes.get("phase") != "3":
         raise LiveHAError(f"Removed entity did not recreate cleanly: {recreated}")
+
+    call_service(
+        base_url,
+        token,
+        "servents",
+        "create_entity",
+        {
+            "entities": [
+                {
+                    "entity_type": "threshold",
+                    "servent_id": THRESHOLD_SERVENT_ID,
+                    "name": "Live HA Temperature Range",
+                    "entity_id": recreated["entity_id"],
+                    "lower": 20,
+                    "upper": 40,
+                    "hysteresis": 0.5,
+                    "fixed_attributes": {"phase": "2026.8"},
+                }
+            ]
+        },
+    )
+    threshold_state = wait_for_servent_entity(base_url, token, THRESHOLD_SERVENT_ID, "on", 30)
+    threshold_attributes = threshold_state.get("attributes") or {}
+    if threshold_attributes.get("source_entity_id") != recreated["entity_id"]:
+        raise LiveHAError(f"Threshold source entity was not preserved: {threshold_state}")
+
+    call_service(
+        base_url,
+        token,
+        "servents",
+        "update_state",
+        {"servent_id": SERVENT_ID, "state": 50},
+    )
+    wait_for_servent_entity(base_url, token, THRESHOLD_SERVENT_ID, "off", 30)
+
+    call_service(
+        base_url,
+        token,
+        "servents",
+        "update_state",
+        {"servent_id": SERVENT_ID, "state": 25},
+    )
+    wait_for_servent_entity(base_url, token, THRESHOLD_SERVENT_ID, "on", 30)
 
     call_service(
         base_url,
