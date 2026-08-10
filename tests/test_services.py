@@ -13,6 +13,7 @@ from custom_components.servents import (
     handle_create_entity,
     handle_update_entity,
     register_and_update_all_entities,
+    register_and_update_entities,
 )
 from custom_components.servents.const import CORE_DEVICE_ID, DOMAIN
 from custom_components.servents.sensor import ServEntSensor
@@ -130,6 +131,24 @@ class TestHandleCreateEntity:
         assert registrar.get_live_entity_for_servent_id("s1") is live
         live.apply_config.assert_called_once()
         live.verified_schedule_update_ha_state.assert_called_once()
+
+    async def test_create_reconciles_only_definitions_in_current_call(self, registrar):
+        builder = register_builder(registrar, SensorConfig)
+        existing_live = MagicMock()
+        registrar.register_definition(make_definition("sensor", "existing"))
+        registrar.register_live_entity("existing", existing_live)
+
+        await handle_create_entity(
+            FakeServiceCall(
+                {"entities": [{"entity_type": "sensor", "servent_id": "new-one", "name": "New"}]},
+                registrar,
+            )
+        )
+
+        builder.assert_called_once()
+        assert builder.call_args.args[0].servent_id == "new-one"
+        existing_live.apply_config.assert_not_called()
+        existing_live.verified_schedule_update_ha_state.assert_not_called()
 
     async def test_previous_servent_id_migrates_before_build(self, registrar):
         builder = register_builder(registrar, SensorConfig)
@@ -466,6 +485,19 @@ class TestRegisterAndUpdateAllEntities:
     def test_noop_when_registry_is_empty(self, registrar):
         register_and_update_all_entities(registrar)
         assert registrar.live_entities == {}
+
+    def test_failure_does_not_block_unrelated_definition(self, registrar):
+        failing_builder = MagicMock(side_effect=TypeError("broken threshold constructor"))
+        register_builder(registrar, SensorConfig, failing_builder)
+        switch_builder = register_builder(registrar, SwitchConfig)
+        broken = make_definition("sensor", "broken")
+        unrelated = make_definition("switch", "unrelated")
+
+        with pytest.raises(HomeAssistantError, match="broken threshold constructor"):
+            register_and_update_entities(registrar, [broken, unrelated])
+
+        switch_builder.assert_called_once_with(unrelated)
+        assert registrar.get_live_entity_for_servent_id("unrelated") is not None
 
 
 class TestSetup:

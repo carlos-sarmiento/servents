@@ -17,6 +17,7 @@ from .services import (
     handle_create_entity,
     handle_update_entity,
     register_and_update_all_entities,
+    register_and_update_entities,
 )
 
 __all__ = [
@@ -25,6 +26,7 @@ __all__ = [
     "handle_create_entity",
     "handle_update_entity",
     "register_and_update_all_entities",
+    "register_and_update_entities",
     "websocket_hass_is_up",
 ]
 

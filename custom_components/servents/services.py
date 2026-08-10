@@ -18,6 +18,7 @@ Error semantics (H7):
 """
 
 import logging
+from collections.abc import Iterable
 from inspect import isawaitable
 
 import voluptuous as vol
@@ -26,6 +27,7 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from servents.data_model.entity_configs import EntityConfig
 
 from .const import CORE_DEVICE_ID, DOMAIN
 from .definitions import (
@@ -100,6 +102,7 @@ async def handle_create_entity(call: ServiceCall) -> None:
     # whole call before anything registers.
     entities = [parse_entity_config(x) for x in entities_list]
 
+    definitions_to_reconcile: list[EntityConfig] = []
     for definition in entities:
         try:
             registrar.register_definition(definition)
@@ -121,8 +124,13 @@ async def handle_create_entity(call: ServiceCall) -> None:
             continue
 
         migrate_previous_servent_ids(call.hass, definition)
+        definitions_to_reconcile.append(definition)
 
-    register_and_update_all_entities(registrar)
+    # Reconcile only the definitions carried by this service call. Walking the
+    # registrar's complete history here made startup quadratic: the nth
+    # create_entity call rebuilt or reconfigured all n definitions, eventually
+    # starving Home Assistant's websocket and timing out Domovoy apps.
+    register_and_update_entities(registrar, definitions_to_reconcile)
 
 
 async def handle_update_entity(call: ServiceCall) -> None:
@@ -302,10 +310,12 @@ async def handle_trigger_event(call: ServiceCall) -> None:
         await result
 
 
-def register_and_update_all_entities(registrar: ServentDefinitionRegistrar) -> None:
-    """Build entities for new definitions and reconfigure existing live ones."""
-    definitions = registrar.get_all_definitions()
-
+def register_and_update_entities(
+    registrar: ServentDefinitionRegistrar,
+    definitions: Iterable[EntityConfig],
+) -> None:
+    """Build or update the requested definitions, isolating per-entity failures."""
+    failures: list[tuple[str, Exception]] = []
     for ent_config in definitions:
         servent_id = ent_config.servent_id
 
@@ -317,15 +327,32 @@ def register_and_update_all_entities(registrar: ServentDefinitionRegistrar) -> N
             else:
                 live_entity.apply_config(ent_config)
                 live_entity.verified_schedule_update_ha_state()
-        except HomeAssistantError:
-            raise
+        except HomeAssistantError as err:
+            failures.append((servent_id, err))
         except Exception as err:
             # A builder failure (e.g. the platform has not registered a builder
             # yet) leaves partially applied state; surface it as a proper HA
             # error rather than a bare propagating Exception.
-            raise HomeAssistantError(
-                f"Failed to build or update entity {servent_id!r}: {err}"
-            ) from err
+            failures.append(
+                (
+                    servent_id,
+                    HomeAssistantError(f"Failed to build or update entity {servent_id!r}: {err}"),
+                )
+            )
+
+    if not failures:
+        return
+
+    if len(failures) == 1:
+        raise failures[0][1]
+
+    details = "; ".join(f"{servent_id!r}: {err}" for servent_id, err in failures)
+    raise HomeAssistantError(f"Failed to build or update {len(failures)} ServEnt entities: {details}")
+
+
+def register_and_update_all_entities(registrar: ServentDefinitionRegistrar) -> None:
+    """Reconcile every registered definition (compatibility helper)."""
+    register_and_update_entities(registrar, registrar.get_all_definitions())
 
 
 def async_register_services(hass: HomeAssistant) -> None:

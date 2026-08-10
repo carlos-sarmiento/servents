@@ -52,7 +52,7 @@ class ServEntEntity(Generic[T], RestoreEntity):
       from their own ``__init__``. It sets the frozen entity flags and IDs, then
       delegates the mutable, re-appliable configuration to ``apply_config``.
     - ``apply_config(config)`` runs on initial setup AND on every reconfigure
-      (``services.register_and_update_all_entities`` calls it when Domovoy
+      (``services.register_and_update_entities`` calls it when Domovoy
       re-creates an existing ``servent_id``). It replaces the definition, name,
       entity category, and ``fixed_attributes``, then calls the per-platform
       ``configure_platform`` hook.
