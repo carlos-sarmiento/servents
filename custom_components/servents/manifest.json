@@ -11,8 +11,7 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/carlos-sarmiento/servents/issues",
   "requirements": [
-    "pyserde @ https://raw.githubusercontent.com/carlos-sarmiento/servents/master/patches/pyserde-0.32.1-py3-none-any.whl",
-    "servents-data-model>=2026.08.07"
+    "servents-data-model @ https://git.oripoto.pw/Oripoto/servents-data-model/archive/v2026.09.03.tar.gz"
   ],
   "version": "2026.09.03"
 }
