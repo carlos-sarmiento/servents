@@ -1585,7 +1585,7 @@ sdist = { url = "https://files.pythonhosted.org/packages/08/64/a99f27d3b4347486c
 
 [[package]]
 name = "pyserde"
-version = "0.31.6"
+version = "0.32.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beartype" },
@@ -1595,9 +1595,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "typing-inspect" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d6/d6/4c377a4bcaffccc77ad2a8d69fbf795958f5beb6744743de51008d1b72d0/pyserde-0.31.6.tar.gz", hash = "sha256:f4b8e3d3630fcb65600b17b1758735115e9685524b620d7fe7685d565f48106a", size = 524776, upload-time = "2026-06-29T17:51:50.297Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/4c/e5/3fe21974414be3fbf3c08fd3af8a6ab7429275d4d24ac0b05d46ffd3cc63/pyserde-0.32.2.tar.gz", hash = "sha256:9437ef97b83079ae695507e5b8b40e8105d2a96e483f80d87b58e73250b5be3a", size = 529353, upload-time = "2026-09-07T18:02:47.296Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c3/99/b13a43ac0ee0eeae3604629e4dda969243d68a569a9d6182aedf8d63d196/pyserde-0.31.6-py3-none-any.whl", hash = "sha256:c82003bb98f370edd9b1df76ee236fcd353d77979d42956b8fcac1c0518aebdf", size = 51957, upload-time = "2026-06-29T17:51:48.989Z" },
+    { url = "https://files.pythonhosted.org/packages/15/c4/d828b926ba84ddc624055550ffa4342956a1cf073cb6cc1b4f9e0cfe6444/pyserde-0.32.2-py3-none-any.whl", hash = "sha256:6e74e57839f7b5e4cb23bb2f080fd3bb0550d2a45ff3b20a0fa95e141d49cd85", size = 52929, upload-time = "2026-09-07T18:02:46.09Z" },
 ]
 
 [[package]]
@@ -1815,7 +1815,7 @@ wheels = [
 
 [[package]]
 name = "servents"
-version = "2026.8.10"
+version = "2026.9.9"
 source = { editable = "." }
 dependencies = [
     { name = "servents-data-model" },
@@ -1842,14 +1842,14 @@ dev = [
 
 [[package]]
 name = "servents-data-model"
-version = "2026.8.7"
+version = "2026.9.9"
 source = { directory = "../servents-data-model" }
 dependencies = [
     { name = "pyserde" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "pyserde", specifier = ">=0.31.6" }]
+requires-dist = [{ name = "pyserde", specifier = ">=0.32.2" }]
 
 [package.metadata.requires-dev]
 dev = [

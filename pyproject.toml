@@ -1,11 +1,11 @@
 [project]
 name = "servents"
-version = "2026.08.10"
+version = "2026.09.09"
 description = "ServEnts - Service Defined Entities"
 authors = [{ name = "Carlos G. Sarmiento", email = "carlos@sarmiento.io" }]
 requires-python = ">=3.14.2"
 readme = "README.md"
-dependencies = ["servents-data-model>=2026.08.07"]
+dependencies = ["servents-data-model>=2026.09.09"]
 
 [tool.uv.sources]
 servents-data-model = { path = "../servents-data-model" }
