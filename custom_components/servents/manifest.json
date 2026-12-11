@@ -13,5 +13,5 @@
   "requirements": [
     "servents-data-model @ https://git.oripoto.pw/Oripoto/servents-data-model/archive/v2026.09.09.tar.gz"
   ],
-  "version": "2026.09.09"
+  "version": "2026.12.10"
 }
